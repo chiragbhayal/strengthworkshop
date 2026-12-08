@@ -1,0 +1,145 @@
+// ─────────────────────────────────────────────────────────────
+//  EDIT THIS FILE to update the page. Everything below is content.
+//  Lines marked TODO need real values before going live.
+// ─────────────────────────────────────────────────────────────
+
+export const SITE = {
+  brand: 'FGIIT Fitness Academy',
+  whatsapp: '', // TODO: WhatsApp number with country code, digits only, e.g. '9198XXXXXXXX'
+  phone: '', // TODO
+  address: 'FGIIT Academy, Surat', // TODO: full street address
+  mapsUrl: 'https://maps.google.com/?q=FGIIT+Academy+Surat', // TODO
+  // Bookings and payments go through the FG API (Razorpay: Gomzi Consulting). Orders show in Gomzi admin > FGIIT > All Order.
+  api: 'https://api.fggroup.in/public/v1/fgiit-workshop',
+  links: { terms: '#', privacy: '#', refund: '#' },
+};
+
+export const WORKSHOP = {
+  slug: 'strength',
+  name: 'Weightlifting & Powerlifting Masterclass',
+  short: 'Weightlifting & Powerlifting',
+  price: 2999,
+  earlyBirdOff: 500, // early bird = ₹2,499
+  earlyBirdDays: 10,
+  hours: 8,
+  format: 'Full-day masterclass',
+  timeLabel: '9:30 AM – 5:30 PM',
+  seatsTotal: 25,
+  // TODO: real batch dates (YYYY-MM-DD)
+  batches: [
+    { id: '2027-01-24', date: '2027-01-24', seatsTaken: 0 },
+    { id: '2027-02-28', date: '2027-02-28', seatsTaken: 0 },
+  ],
+};
+
+export const FOUNDER = {
+  name: 'Mr. Gautam Jani',
+  role: 'Founder, FGIIT Fitness Academy',
+  photo: './gautam-jani.jpeg',
+  photoAlt: "Mr. Gautam Jani, founder of FGIIT, in a white coat with arms crossed",
+  photoPos: '50% 22%', // which part of the photo stays in frame
+  quote: '', // TODO
+  leadTrainer: '', // TODO
+  stats: [],
+};
+
+export const TESTIMONIALS = [];
+
+export const PROBLEMS = [
+  'Poor bracing and bar path cap strength and cause the injuries that make people stop.',
+  "Videos show the lift. They can't see your hips rise early or your knees cave.",
+  "One day under a coach's eye fixes habits that years of training reinforced.",
+];
+
+export const LIFTS = [
+  {
+    id: 'squat',
+    name: 'Squat',
+    type: 'Powerlifting',
+    cues: ['Brace hard before you descend', 'Knees track in line with your toes', 'Drive the floor away, chest stays proud'],
+    fault: 'Hips shooting up first out of the hole',
+  },
+  {
+    id: 'bench',
+    name: 'Bench',
+    type: 'Powerlifting',
+    cues: ['Shoulder blades pinned back and down', 'Feet planted, use leg drive', 'Touch low on the chest, press back over the shoulders'],
+    fault: 'Flared elbows and a bouncing bar',
+  },
+  {
+    id: 'deadlift',
+    name: 'Deadlift',
+    type: 'Powerlifting',
+    cues: ['Bar over mid-foot before you pull', 'Lats tight, pull the slack out of the bar', 'Push the floor away, hips and chest rise together'],
+    fault: 'A rounded back and a bar drifting forward',
+  },
+  {
+    id: 'snatch',
+    name: 'Snatch',
+    type: 'Olympic',
+    cues: ['Keep the bar close all the way up', 'Finish tall before you pull under', 'Catch with locked arms, then stand'],
+    fault: 'Bending the arms too early',
+  },
+  {
+    id: 'cj',
+    name: 'Clean & Jerk',
+    type: 'Olympic',
+    cues: ['Fast elbows in the catch', 'Dip straight down, drive straight up', 'Split with a vertical front shin'],
+    fault: 'Jumping the jerk forward',
+  },
+];
+
+export const LADDER = [
+  { step: 'PVC pipe', kg: '0 kg', d: 'Learn the positions with zero load, so the pattern is right before it gets heavy.' },
+  { step: 'Empty bar', kg: '15–20 kg', d: 'Same positions, real bar. Speed and timing start to matter.' },
+  { step: 'Light weight', kg: '+ plates', d: 'Add load only when the movement holds. That is how you teach clients too.' },
+];
+
+export const OUTCOMES = [
+  { t: 'Fix the big three', d: 'Squat, bench and deadlift technique, with hands-on correction.' },
+  { t: 'Brace and breathe properly', d: 'Bracing, breathing and belt use for heavier, safer lifts.' },
+  { t: 'Learn the Olympic lifts', d: 'Snatch and clean & jerk, step by step: PVC, empty bar, light weight.' },
+  { t: 'Program strength', d: '1RM testing, percentages and RPE, plus a simple 8–12 week plan.' },
+  { t: 'Coach others safely', d: 'Spotting, cueing and teaching variations to regular gym clients.' },
+  { t: 'Train injury-smart', d: 'Mobility work and the warning signs to stop and reset.' },
+];
+
+export const AUDIENCE = ['Personal trainers', 'DPT students', 'Strength athletes', 'Serious lifters'];
+
+export const SCHEDULE = [
+  { time: '9:30', ap: 'AM', title: 'Powerlifting: squat, bench, deadlift', block: 'Morning' },
+  { time: '11:30', ap: 'AM', title: 'Bracing, programming & form correction', block: 'Morning' },
+  { time: '1:30', ap: 'PM', title: 'Lunch break (1 hr)', block: 'Break' },
+  { time: '2:30', ap: 'PM', title: 'Olympic lifts: snatch, clean & jerk', block: 'Afternoon' },
+  { time: '4:30', ap: 'PM', title: 'Injury prevention, spotting, competition basics', block: 'Afternoon' },
+  { time: '5:15', ap: 'PM', title: 'Q&A and certificates', block: 'Wrap' },
+];
+
+export const INCLUDES = [
+  'Technique checklist (PDF)',
+  'Sample 8–12 week strength programs',
+  'FGIIT Certificate of Participation',
+  'Access to the batch WhatsApp community',
+];
+
+// Every workshop's batches, so a combo can pick a date for each one. Keep in step with each page's WORKSHOP.batches
+// and fg-api src/controllers/public/fgiit-workshop/catalog.js. Live seats come from the API when it answers.
+export const WORKSHOP_DATES = {
+  cupping: { short: 'Cupping & Recovery', batches: ['2027-01-10', '2027-02-14'] },
+  peptide: { short: 'Peptide Science', batches: ['2027-01-17', '2027-02-21'] },
+  strength: { short: 'Weightlifting & Powerlifting', batches: ['2027-01-24', '2027-02-28'] },
+  nutrition: { short: 'Healthy Recipes', batches: ['2027-01-31', '2027-03-07'] },
+};
+
+export const COMBOS = [{ id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 7999, was: 9996 }];
+
+export const FAQS = [
+  { q: "I'm not a competitive lifter. Is this for me?", a: "Yes. If you train with a barbell or coach people who do, you'll lift and teach better after this day." },
+  { q: 'What should I bring and wear?', a: 'Training clothes, flat shoes, a water bottle and a notebook. Belts and wrist wraps are optional. Equipment is provided.' },
+  { q: 'Is lunch included?', a: "There's a 1-hour lunch break. Lunch isn't included in the fee." },
+  { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
+  { q: 'Can I pay in parts or as a group?', a: 'Coming as 3 or more? Choose the number of seats when you book and each seat gets 10% off automatically. One payment covers everyone.' },
+  { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },
+  { q: 'Where is the venue? Is there parking?', a: 'FGIIT Academy, Surat. The exact address, map and parking details are sent with your ticket.' },
+  { q: 'Who do I contact for questions?', a: 'Tap the WhatsApp button anywhere on this page and our team will reply.' },
+];
