@@ -1,0 +1,334 @@
+/* ─────────────────────────────────────────────────────────────
+   STRENGTH — "popup style" layer (loaded after styles.css).
+   The owner prefers the booking popup's look, so the page now follows the popup's design language:
+   white cards, 1.5px light borders, lime-soft selected states with a deep-green edge, solid lime
+   buttons with soft shadows, calm sentence-case UI text — and no black outlines / black blocks.
+   Delete this file + its import in main.jsx to go back to the poster/scoreboard look.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --pop-shadow: 0 30px 80px -40px rgba(10, 20, 0, 0.35);
+  --pop-ring: 0 0 0 3px var(--accent-soft);
+}
+
+/* No black outlines anywhere: every heavy ink border becomes the popup's light line */
+.board,
+.board > div,
+.ticker,
+.lab-menu,
+.lab-menu button,
+.lab-panel,
+.lab-visual,
+.stair-block,
+.outcomes,
+.o-tile,
+.log,
+.log-row,
+.coach,
+.coach-photo,
+.quote,
+.scoreboard,
+.sb-cell,
+.deal,
+.faq-item,
+.mbar,
+.tag-plain {
+  border-color: var(--line) !important;
+}
+.sec-head {
+  border-bottom: 1.5px solid var(--line);
+}
+
+/* Buttons: popup submit style — solid lime, rounded, soft shadow, sentence case */
+.btn {
+  border-radius: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 800;
+  box-shadow: 0 14px 28px -14px rgba(110, 150, 10, 0.65);
+}
+.btn:hover {
+  box-shadow: 0 18px 34px -14px rgba(110, 150, 10, 0.75);
+}
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 8px 18px -12px rgba(110, 150, 10, 0.6);
+}
+.btn-dark {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 14px 28px -14px rgba(110, 150, 10, 0.65);
+}
+.btn-dark:hover {
+  box-shadow: 0 18px 34px -14px rgba(110, 150, 10, 0.75);
+}
+.btn-ghost {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.btn-ghost:hover {
+  box-shadow: inset 0 0 0 1.5px #cfdcab;
+}
+
+/* Nav: calm */
+.nav {
+  border-bottom: 1px solid var(--line);
+}
+.nav-links a {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.brand small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.76rem;
+}
+
+/* Hero: white popup-style card with a soft lime glow instead of a full lime flood */
+.poster {
+  background:
+    radial-gradient(70% 90% at 88% 100%, rgba(153, 194, 41, 0.32), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f4f9e6 100%);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--pop-shadow);
+  color: var(--ink);
+}
+.poster h1 .l2 {
+  color: var(--accent-deep);
+  text-shadow: none;
+}
+.poster .lead {
+  color: var(--muted);
+  font-weight: 500;
+}
+.tag {
+  background: var(--accent-soft);
+  border: 1.5px solid #d9e8b0;
+  color: var(--accent-deep);
+}
+.tag i {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(153, 194, 41, 0.25);
+}
+.tag-plain {
+  background: #fff;
+  color: var(--ink);
+}
+.hero-eb {
+  background: var(--accent-soft);
+  border: 1.5px solid #d9e8b0;
+  color: var(--accent-deep);
+}
+
+/* Key numbers strip */
+.board {
+  border-width: 1.5px;
+  border-radius: 20px;
+  box-shadow: var(--pop-shadow);
+}
+.board dt {
+  letter-spacing: 0.12em;
+}
+
+/* Ticker: soft */
+.ticker {
+  background: var(--accent-soft);
+  border-block-width: 1.5px;
+}
+.ticker em {
+  color: var(--accent-deep);
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.ticker em i {
+  color: var(--accent);
+}
+
+/* Lift menu → popup package cards */
+.lab-menu {
+  gap: 10px;
+  border-top: 0;
+}
+.lab-menu button {
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.lab-menu button:hover {
+  background: var(--paper);
+}
+.lab-menu button.on {
+  padding-left: 16px;
+  background: var(--accent-soft);
+  border-color: var(--accent-deep) !important;
+  box-shadow: var(--pop-ring);
+}
+.on .lm-no,
+.on .lm-type {
+  color: var(--accent-deep);
+}
+.lab-panel {
+  border-width: 1.5px;
+  box-shadow: var(--pop-shadow);
+}
+.lab-copy li b {
+  background: var(--accent-soft);
+  border: 1.5px solid #d9e8b0;
+  color: var(--accent-deep);
+}
+
+/* Load ladder */
+.stair-block {
+  border-width: 1.5px !important;
+}
+.stair + .stair .stair-block {
+  border-left-width: 0 !important;
+}
+.s2 .stair-block {
+  background: var(--accent-soft);
+  border-color: var(--accent-deep) !important;
+}
+.s2 .stair-no {
+  color: var(--accent-deep);
+}
+.s2 p {
+  color: var(--muted);
+}
+.stair-kg {
+  background: #fff;
+  border: 1.5px solid #d9e8b0;
+  color: var(--accent-deep);
+}
+
+/* Outcomes */
+.outcomes {
+  border-width: 1.5px;
+  box-shadow: var(--pop-shadow);
+}
+.aud-chip {
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+/* Schedule */
+.log {
+  border-width: 1.5px;
+  box-shadow: var(--pop-shadow);
+}
+.log-head {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.b-wrap .log-block i {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+/* Coach */
+.coach {
+  border-width: 1.5px;
+  box-shadow: var(--pop-shadow);
+}
+
+/* Fee scoreboard → popup-style price card */
+.scoreboard {
+  border-width: 1.5px;
+  box-shadow: var(--pop-shadow);
+}
+.sb-price {
+  background: linear-gradient(160deg, var(--accent-soft) 0%, #e2efbb 100%);
+}
+.digits span {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+}
+.digits b {
+  color: var(--ink);
+}
+.digits i {
+  color: var(--muted);
+}
+.deal {
+  border-width: 1.5px;
+  background: var(--paper);
+}
+.deal:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-deep) !important;
+  box-shadow: var(--pop-ring);
+}
+
+/* FAQ: popup input style */
+.faq-item {
+  border-width: 1.5px;
+  background: #fff;
+}
+.faq-item[open] {
+  background: var(--accent-soft);
+  border-color: var(--accent-deep) !important;
+  box-shadow: var(--pop-ring);
+}
+.faq-plus {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.faq-item[open] .faq-plus {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Final CTA: white card with lime glow */
+.final {
+  background:
+    radial-gradient(60% 90% at 90% 100%, rgba(153, 194, 41, 0.3), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f1f7df 100%);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--pop-shadow);
+  color: var(--ink);
+}
+.final-note {
+  color: var(--accent-deep);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Mobile bar like the popup */
+.mbar {
+  border-width: 1.5px;
+}
+.mbar-cta {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.mbar-wa {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+@media (max-width: 1020px) {
+  .lab-menu {
+    gap: 8px;
+  }
+  .lab-menu button {
+    border-radius: 14px;
+  }
+}
+@media (max-width: 820px) {
+  .stair-block,
+  .s0 .stair-block,
+  .s1 .stair-block,
+  .s2 .stair-block {
+    border-left-width: 1.5px !important;
+  }
+}

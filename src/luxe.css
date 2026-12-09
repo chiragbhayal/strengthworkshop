@@ -1,0 +1,306 @@
+/* ─────────────────────────────────────────────────────────────
+   STRENGTH — PREMIUM LAYER ("luxe"), loaded after popup-style.css.
+   Keeps the calm popup look and adds the high-end finish: animated lime aura + fine grid in the
+   hero and final card, a gradient shimmer on "Lift right." and accent words, count-up numbers,
+   cursor-follow spotlight + glowing edge on cards, a rotating gradient edge on the fee card,
+   button sheen, a soft glow under the lifter and a fine film grain.
+   Delete this file + its import in main.jsx to remove it.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --lux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lux-grad: linear-gradient(115deg, #3f5905 0%, #6f9214 38%, #99c229 68%, #4c6a07 100%);
+}
+
+/* Film grain — very subtle depth */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Gradient shimmer on accent words */
+.poster h1 .l2,
+.soft {
+  background: var(--lux-grad);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: luxShift 7s ease-in-out infinite alternate;
+}
+@keyframes luxShift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* ── Hero aura (also used in the final card) ───────── */
+.poster,
+.final {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.poster-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.6;
+  animation: auraDrift 16s ease-in-out infinite alternate;
+}
+.poster-aura .a1 {
+  width: 560px;
+  height: 560px;
+  right: -10%;
+  bottom: -30%;
+  background: radial-gradient(circle, rgba(169, 212, 53, 0.75), transparent 65%);
+}
+.poster-aura .a2 {
+  width: 420px;
+  height: 420px;
+  left: -12%;
+  top: -20%;
+  background: radial-gradient(circle, rgba(226, 240, 186, 1), transparent 65%);
+  animation-delay: -7s;
+}
+@keyframes auraDrift {
+  50% {
+    transform: translate(-36px, 24px) scale(1.08);
+  }
+  100% {
+    transform: translate(26px, -18px) scale(0.95);
+  }
+}
+.aura-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(76, 106, 7, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 106, 7, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask: radial-gradient(75% 75% at 75% 60%, #000 0%, transparent 75%);
+  mask: radial-gradient(75% 75% at 75% 60%, #000 0%, transparent 75%);
+}
+
+/* Lifter: soft lime floor glow + gentle float */
+.poster-bottom::after {
+  content: '';
+  position: absolute;
+  right: 6%;
+  bottom: 4%;
+  width: 52%;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 150, 10, 0.35), transparent);
+  filter: blur(8px);
+  z-index: 0;
+  pointer-events: none;
+}
+.lifter {
+  z-index: 1;
+  animation:
+    lifterIn 1s var(--lux-ease) both,
+    luxFloat 7s 1s ease-in-out infinite;
+}
+@keyframes luxFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* Key-number strip: frosted glass */
+.board {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.board b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ticker: diamond separators */
+.ticker em i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: var(--accent);
+  font-size: 0;
+}
+
+/* ── Cursor spotlight + glowing edge on cards ─────── */
+[data-spot] {
+  isolation: isolate;
+}
+[data-spot]:not(.stair-block):not(.deal) {
+  position: relative;
+}
+[data-spot]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(153, 194, 41, 0.16), transparent 65%);
+  transition: opacity 0.4s ease;
+}
+[data-spot]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(153, 194, 41, 0.95), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.4s ease;
+}
+[data-spot]:hover::before,
+[data-spot]:hover::after {
+  opacity: 1;
+}
+.stair-block,
+.deal {
+  position: relative;
+}
+
+/* Smoother lift on hover */
+.o-tile,
+.deal,
+.stair-block,
+.coach,
+.lab-menu button {
+  transition:
+    transform 0.45s var(--lux-ease),
+    box-shadow 0.45s var(--lux-ease),
+    background 0.3s ease,
+    border-color 0.3s ease !important;
+}
+.deal:hover,
+.stair-block:hover {
+  transform: translateY(-4px);
+}
+.stair-block:hover {
+  box-shadow: 0 30px 60px -34px rgba(42, 68, 6, 0.45);
+}
+
+/* ── Fee card: rotating gradient edge ─────────────── */
+@property --lux-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.scoreboard {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--lux-angle), #99c229, #e6f2c4, #4c6a07, #c9e27a, #99c229) border-box !important;
+  animation: luxAngle 6s linear infinite;
+  box-shadow: 0 50px 90px -46px rgba(96, 134, 12, 0.55) !important;
+}
+@keyframes luxAngle {
+  to {
+    --lux-angle: 360deg;
+  }
+}
+.sb-price b {
+  background: linear-gradient(180deg, #1a1f12 35%, #4c6a07);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Buttons: light sheen sweep ───────────────────── */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, transparent 66%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--lux-ease);
+}
+.btn:hover::after {
+  transform: translateX(120%);
+}
+.btn-ghost::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(153, 194, 41, 0.18) 48%, transparent 66%);
+}
+
+/* Final card aura positions */
+.final .poster-aura .a1 {
+  right: -8%;
+  bottom: -60%;
+}
+.final .poster-aura .a2 {
+  left: -10%;
+  top: -50%;
+}
+.final .aura-grid {
+  -webkit-mask: radial-gradient(70% 90% at 30% 50%, #000 0%, transparent 80%);
+  mask: radial-gradient(70% 90% at 30% 50%, #000 0%, transparent 80%);
+}
+
+/* ── Touch devices / reduced motion ───────────────── */
+@media (hover: none) {
+  [data-spot]::before,
+  [data-spot]::after {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .aura {
+    filter: blur(48px);
+  }
+  .poster-aura .a1 {
+    width: 380px;
+    height: 380px;
+  }
+  .poster-aura .a2 {
+    width: 300px;
+    height: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura,
+  .lifter,
+  .scoreboard,
+  .poster h1 .l2,
+  .soft {
+    animation: none !important;
+  }
+}

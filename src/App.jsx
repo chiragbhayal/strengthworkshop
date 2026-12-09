@@ -1,7 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, PROBLEMS, LIFTS, LADDER, OUTCOMES, AUDIENCE, SCHEDULE, INCLUDES, COMBOS, FAQS } from './data.js';
 import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
+import SiteFooter from './SiteFooter.jsx';
+
+/* STRENGTH — "gym poster / scoreboard" layout: heavy uppercase type, a lime poster hero,
+   a moving ticker of the lifts, big numbers everywhere, a staircase for the load ladder,
+   a workout-log schedule and a scoreboard for the fee. */
 
 const PLATE_SETS = {
   squat: [92, 92, 76],
@@ -31,20 +36,22 @@ function Barbell({ lift }) {
   );
 }
 
+/** Lift menu on the left (big names), coaching panel on the right. */
 function LiftLab() {
   const [sel, setSel] = useState(0);
   const l = LIFTS[sel];
   return (
     <div className="lab">
-      <div className="lab-tabs" role="tablist" aria-label="Lifts">
+      <div className="lab-menu" role="tablist" aria-label="Lifts">
         {LIFTS.map((x, i) => (
-          <button key={x.id} role="tab" aria-selected={i === sel} className={i === sel ? 'on' : ''} onClick={() => setSel(i)}>
-            <small>{x.type}</small>
-            {x.name}
+          <button key={x.id} role="tab" aria-selected={i === sel} className={i === sel ? 'on' : ''} onClick={() => setSel(i)} onMouseEnter={() => setSel(i)}>
+            <span className="lm-no">{pad(i + 1)}</span>
+            <span className="lm-name">{x.name}</span>
+            <span className="lm-type">{x.type}</span>
           </button>
         ))}
       </div>
-      <div className="lab-panel" role="tabpanel" key={l.id}>
+      <div className="lab-panel" role="tabpanel" key={l.id} data-spot>
         <div className="lab-visual">
           <span className="lab-type">{l.type}</span>
           <span className="lab-name">{l.name}</span>
@@ -124,11 +131,61 @@ function SeatMeter({ offer }) {
   );
 }
 
-const OUTCOME_ICONS = ['shield', 'spark', 'arrow', 'book', 'users', 'check'];
-const BLOCK_ICONS = { Morning: 'spark', Break: 'clock', Afternoon: 'arrow', Wrap: 'cert' };
+const TICKER = ['Squat', 'Bench press', 'Deadlift', 'Snatch', 'Clean & jerk', 'Bracing', 'Programming', 'Spotting'];
+
+/** Premium layer: cards marked [data-spot] get a soft lime spotlight that follows the pointer (see luxe.css). */
+function useSpotlight() {
+  useEffect(() => {
+    const onMove = (e) => {
+      const el = e.target.closest && e.target.closest('[data-spot]');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+}
+
+/** Counts a number up from 0 the first time it scrolls into view. */
+function CountUp({ to, ms = 1200 }) {
+  const ref = useRef(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setN(to);
+      return;
+    }
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (t) => {
+          const p = Math.min(1, (t - t0) / ms);
+          setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to, ms]);
+  return <span ref={ref}>{n}</span>;
+}
 
 export default function App() {
   useReveal();
+  useSpotlight();
   const offer = useOffer();
   const [open, setOpen] = useState(false);
   const [pkg, setPkg] = useState('single');
@@ -140,12 +197,11 @@ export default function App() {
   const close = useCallback(() => setOpen(false), []);
   const cta = offer.soldOut ? 'Join the waitlist' : 'Reserve my spot';
 
-  const facts = [
-    ['calendar', 'Date', formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short' })],
-    ['clock', 'Time', WORKSHOP.timeLabel],
-    ['spark', 'Duration', `${WORKSHOP.hours} hours`],
-    ['pin', 'Venue', SITE.address],
-    ['rupee', 'Fee', formatINR(WORKSHOP.price)],
+  const board = [
+    [WORKSHOP.hours, 'Hours', 'on the platform'],
+    [LIFTS.length, 'Lifts', 'coached rep by rep'],
+    [WORKSHOP.seatsTotal, 'Lifters', 'max per batch'],
+    [formatDate(offer.batch.date, { day: 'numeric', month: 'short' }), 'Date', WORKSHOP.timeLabel],
   ];
 
   return (
@@ -157,7 +213,7 @@ export default function App() {
             <Logo size={38} />
             <span>
               <b>FGIIT</b>
-              <small>Fitness Academy</small>
+              <small>Strength Masterclass</small>
             </span>
           </a>
           <nav className="nav-links" aria-label="Sections">
@@ -174,87 +230,100 @@ export default function App() {
       </header>
 
       <main id="top">
-        {/* HERO */}
+        {/* HERO: lime poster */}
         <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <p className="pill" data-reveal>
-                <i aria-hidden="true" /> Weightlifting &amp; Powerlifting Masterclass
-              </p>
-              <h1 data-reveal style={{ '--d': 1 }}>
-                Lift heavy.
-                <br />
-                <span className="hl">Lift right.</span>
-              </h1>
-              <p className="lead" data-reveal style={{ '--d': 2 }}>
-                Squat, bench, deadlift, snatch and clean &amp; jerk, coached rep by rep in one full day. Lift better yourself, and learn to teach it to every client.
-              </p>
-              <div className="cta-row" data-reveal style={{ '--d': 3 }}>
-                <button className="btn" onClick={register}>
-                  {cta} · {formatINR(offer.price)} <Icon name="arrow" />
-                </button>
-                <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
-                  <Icon name="chat" /> WhatsApp us
-                </a>
-              </div>
-              {offer.early && (
-                <p className="hero-eb" data-reveal style={{ '--d': 4 }}>
-                  <Icon name="spark" size={16} /> Early bird {formatINR(offer.price)}, save {formatINR(offer.save)} until{' '}
-                  {offer.ebEnd.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                </p>
-              )}
-            </div>
-
-            <div className="hero-art" data-reveal style={{ '--d': 2 }}>
-              <div className="halo" aria-hidden="true">
-                <span className="halo-orbit" />
-                <span className="halo-disc" />
-                <span className="halo-shine" />
-              </div>
-              <span className="floor" aria-hidden="true" />
-              <img className="lifter" src="./lifter.webp" alt="Powerlifter pulling a heavy deadlift with red bumper plates" width="1200" height="1006" fetchPriority="high" />
-            </div>
-          </div>
-
           <div className="wrap">
-            <dl className="facts" data-reveal style={{ '--d': 3 }}>
-              {facts.map(([ico, k, v]) => (
+            <div className="poster">
+              <div className="poster-aura" aria-hidden="true">
+                <span className="aura a1" />
+                <span className="aura a2" />
+                <span className="aura-grid" />
+              </div>
+              <div className="poster-top" data-reveal>
+                <span className="tag">
+                  <i aria-hidden="true" /> Weightlifting &amp; Powerlifting Masterclass
+                </span>
+                <span className="tag tag-plain">{formatDate(offer.batch.date)} · Surat</span>
+              </div>
+              <h1 data-reveal style={{ '--d': 1 }}>
+                <span>Lift heavy.</span>
+                <span className="l2">Lift right.</span>
+              </h1>
+              <div className="poster-bottom">
+                <div className="poster-copy" data-reveal style={{ '--d': 2 }}>
+                  <p className="lead">
+                    Squat, bench, deadlift, snatch and clean &amp; jerk, coached rep by rep in one full day. Lift better yourself, and learn to teach it to every client.
+                  </p>
+                  <div className="cta-row">
+                    <button className="btn btn-dark" onClick={register}>
+                      {cta} · {formatINR(offer.price)} <Icon name="arrow" />
+                    </button>
+                    <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
+                      <Icon name="chat" /> WhatsApp us
+                    </a>
+                  </div>
+                  {offer.early && (
+                    <p className="hero-eb">
+                      <Icon name="spark" size={16} /> Early bird {formatINR(offer.price)} · save {formatINR(offer.save)} until{' '}
+                      {offer.ebEnd.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    </p>
+                  )}
+                </div>
+                <img className="lifter" src="./lifter.webp" alt="Powerlifter pulling a heavy deadlift with red bumper plates" width="1200" height="1006" fetchPriority="high" />
+              </div>
+            </div>
+
+            <dl className="board" data-reveal style={{ '--d': 2 }}>
+              {board.map(([v, k, s]) => (
                 <div key={k}>
-                  <span className="facts-ico">
-                    <Icon name={ico} size={18} />
-                  </span>
-                  <span>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </span>
+                  <dt>{k}</dt>
+                  <dd>
+                    <b>{typeof v === 'number' ? <CountUp to={v} /> : v}</b>
+                    <small>{s}</small>
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        {/* PROBLEM */}
+        {/* TICKER */}
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((n) => (
+              <span key={n}>
+                {TICKER.map((t) => (
+                  <em key={t}>
+                    {t} <i>✕</i>
+                  </em>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* PROBLEM: big numbered rows */}
         <section className="section wrap problem">
-          <div className="sec-head center" data-reveal>
+          <div className="sec-head split" data-reveal>
             <span className="kicker">Why this day</span>
             <h2>
               Most gym-goers lift for years <span className="hl">without anyone</span> fixing their technique.
             </h2>
           </div>
-          <div className="problem-grid">
+          <ol className="reps">
             {PROBLEMS.map((p, i) => (
-              <div className="card p-card" key={i} data-reveal style={{ '--d': i }}>
-                <span className="num">{pad(i + 1)}</span>
+              <li key={i} data-reveal style={{ '--d': i }}>
+                <span className="rep-no">{pad(i + 1)}</span>
                 <p>{p}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         {/* LIFTS */}
         <section className="section lift-sec" id="lifts">
           <div className="wrap">
-            <div className="sec-head center" data-reveal>
+            <div className="sec-head split" data-reveal>
               <span className="kicker">Five lifts · one day</span>
               <h2>Pick a lift. See what we coach.</h2>
             </div>
@@ -264,24 +333,24 @@ export default function App() {
           </div>
         </section>
 
-        {/* LADDER */}
+        {/* LADDER: staircase */}
         <section className="section wrap">
-          <div className="sec-head center" data-reveal>
+          <div className="sec-head split" data-reveal>
             <span className="kicker">How the Olympic lifts are taught</span>
             <h2>Earn every kilo.</h2>
           </div>
-          <ol className="ladder">
+          <ol className="stairs">
             {LADDER.map((s, i) => (
-              <li className="card rung" key={s.step} data-reveal style={{ '--d': i }}>
-                <div className="rung-art" aria-hidden="true">
+              <li className={'stair s' + i} key={s.step} data-reveal style={{ '--d': i }}>
+                <div className="stair-art" aria-hidden="true">
                   <LoadArt level={i} />
                 </div>
-                <div className="rung-top">
-                  <span className="rung-step">Step {i + 1}</span>
-                  <span className="rung-kg">{s.kg}</span>
+                <div className="stair-block" data-spot>
+                  <span className="stair-no">{i + 1}</span>
+                  <span className="stair-kg">{s.kg}</span>
+                  <h3>{s.step}</h3>
+                  <p>{s.d}</p>
                 </div>
-                <h3>{s.step}</h3>
-                <p>{s.d}</p>
               </li>
             ))}
           </ol>
@@ -293,16 +362,14 @@ export default function App() {
         {/* OUTCOMES */}
         <section className="section outcomes-sec" id="learn">
           <div className="wrap">
-            <div className="sec-head center" data-reveal>
+            <div className="sec-head split" data-reveal>
               <span className="kicker">What you walk out with</span>
               <h2>By 5:30 PM, you'll be able to</h2>
             </div>
             <div className="outcomes">
               {OUTCOMES.map((o, i) => (
-                <article className="card o-card" key={o.t} data-reveal style={{ '--d': i % 3 }}>
-                  <span className="o-ico">
-                    <Icon name={OUTCOME_ICONS[i]} size={22} />
-                  </span>
+                <article className="o-tile" key={o.t} data-reveal data-spot style={{ '--d': i % 3 }}>
+                  <span className="o-no">{pad(i + 1)}</span>
                   <h3>{o.t}</h3>
                   <p>{o.d}</p>
                 </article>
@@ -310,72 +377,69 @@ export default function App() {
             </div>
             <div className="audience" data-reveal>
               <span className="aud-k">Built for</span>
-              <ul>
-                {AUDIENCE.map((a) => (
-                  <li key={a}>
-                    <Icon name="check" size={16} /> {a}
-                  </li>
-                ))}
-              </ul>
+              {AUDIENCE.map((a) => (
+                <span className="aud-chip" key={a}>
+                  {a}
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* SCHEDULE */}
+        {/* SCHEDULE: workout log */}
         <section className="section wrap" id="day">
-          <div className="sched">
-            <div className="sec-head" data-reveal>
-              <span className="kicker">The day</span>
-              <h2>
-                Theory in the morning.
-                <br />
-                <span className="soft">Hands-on all afternoon.</span>
-              </h2>
-              <p>Small batch of {WORKSHOP.seatsTotal}, so every lifter gets coached, not just watched.</p>
+          <div className="sec-head split" data-reveal>
+            <span className="kicker">The day</span>
+            <h2>
+              Theory in the morning. <span className="soft">Hands-on all afternoon.</span>
+            </h2>
+            <p>Small batch of {WORKSHOP.seatsTotal}, so every lifter gets coached, not just watched.</p>
+          </div>
+          <div className="log" role="table" aria-label="Schedule" data-reveal>
+            <div className="log-row log-head" role="row">
+              <span role="columnheader">Time</span>
+              <span role="columnheader">Session</span>
+              <span role="columnheader">Block</span>
             </div>
-            <ol className="timeline" aria-label="Schedule">
-              {SCHEDULE.map((s, i) => (
-                <li className={'t-row b-' + s.block.toLowerCase()} key={i} data-reveal style={{ '--d': i }}>
-                  <span className="t-time">
-                    {s.time} <small>{s.ap}</small>
-                  </span>
-                  <span className="t-dot" aria-hidden="true">
-                    <Icon name={BLOCK_ICONS[s.block] || 'spark'} size={14} />
-                  </span>
-                  <span className="t-body">
-                    <b>{s.title}</b>
-                    <small>{s.block}</small>
-                  </span>
-                </li>
-              ))}
-            </ol>
+            {SCHEDULE.map((s, i) => (
+              <div className={'log-row b-' + s.block.toLowerCase()} role="row" key={i}>
+                <span className="log-time" role="cell">
+                  {s.time}
+                  <small>{s.ap}</small>
+                </span>
+                <span className="log-title" role="cell">
+                  {s.title}
+                </span>
+                <span className="log-block" role="cell">
+                  <i>{s.block}</i>
+                </span>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* COACH */}
-        <section className="section coach-sec">
-          <div className="wrap">
-            <div className="coach card" data-reveal>
-              <div className="coach-photo">{FOUNDER.photo ? <img src={FOUNDER.photo} alt={FOUNDER.photoAlt || FOUNDER.name} style={{ objectPosition: FOUNDER.photoPos }} loading="lazy" /> : <span aria-hidden="true">GJ</span>}</div>
-              <div className="coach-copy">
-                <span className="kicker">Learn from FGIIT</span>
-                {FOUNDER.quote ? <blockquote>“{FOUNDER.quote}”</blockquote> : <h2>Coached the FGIIT way. Every rep watched.</h2>}
-                <p className="coach-name">
-                  <b>{FOUNDER.name}</b>
-                  <span>{FOUNDER.role}</span>
-                </p>
-                {FOUNDER.leadTrainer && <p className="coach-lead">Lead coach: {FOUNDER.leadTrainer}</p>}
-                {FOUNDER.stats.length > 0 && (
-                  <div className="coach-stats">
-                    {FOUNDER.stats.map((s) => (
-                      <div key={s.label}>
-                        <b>{s.value}</b>
-                        <small>{s.label}</small>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+        <section className="section wrap">
+          <div className="coach" data-reveal data-spot>
+            <div className="coach-photo">{FOUNDER.photo ? <img src={FOUNDER.photo} alt={FOUNDER.photoAlt || FOUNDER.name} style={{ objectPosition: FOUNDER.photoPos }} loading="lazy" /> : <span aria-hidden="true">GJ</span>}</div>
+            <div className="coach-copy">
+              <span className="kicker">Learn from FGIIT</span>
+              {FOUNDER.quote ? <blockquote>“{FOUNDER.quote}”</blockquote> : <h2>Coached the FGIIT way. Every rep watched.</h2>}
+              <p className="coach-name">
+                <b>{FOUNDER.name}</b>
+                <span>{FOUNDER.role}</span>
+              </p>
+              {FOUNDER.leadTrainer && <p className="coach-lead">Lead coach: {FOUNDER.leadTrainer}</p>}
+              {FOUNDER.stats.length > 0 && (
+                <div className="coach-stats">
+                  {FOUNDER.stats.map((s) => (
+                    <div key={s.label}>
+                      <b>{s.value}</b>
+                      <small>{s.label}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -384,7 +448,7 @@ export default function App() {
           <section className="section wrap">
             <div className="quotes">
               {TESTIMONIALS.map((t, i) => (
-                <figure className="card" key={i} data-reveal style={{ '--d': i }}>
+                <figure className="quote" key={i} data-reveal style={{ '--d': i }}>
                   <blockquote>“{t.quote}”</blockquote>
                   <figcaption>
                     {t.name} · {t.role}
@@ -395,57 +459,29 @@ export default function App() {
           </section>
         )}
 
-        {/* PRICE */}
-        <section className="section wrap price" id="price">
-          <div className="price-copy" data-reveal>
+        {/* PRICE: scoreboard */}
+        <section className="section wrap" id="price">
+          <div className="sec-head split" data-reveal>
             <span className="kicker">Reserve your spot</span>
             <h2>
-              One day. One fee.
-              <br />
-              <span className="soft">Everything included.</span>
+              One day. One fee. <span className="soft">Everything included.</span>
             </h2>
-            <ul className="includes">
-              {INCLUDES.map((x) => (
-                <li key={x}>
-                  <span>
-                    <Icon name="check" size={16} />
-                  </span>
-                  {x}
-                </li>
-              ))}
-            </ul>
-            <div className="deals">
-              {COMBOS.map((c) => (
-                <div className="deal" key={c.name} {...bookable(() => register(c.id))}>
-                  <small>Combo</small>
-                  <b>{c.name}</b>
-                  <span>
-                    {formatINR(c.price)} <s>{formatINR(c.was)}</s>
-                  </span>
-                </div>
-              ))}
-              <div className="deal" {...bookable(() => register('group'))}>
-                <small>Group</small>
-                <b>3 or more lifters</b>
-                <span>10% off each</span>
-              </div>
-            </div>
           </div>
-
-          <div className="price-card" data-reveal style={{ '--d': 1 }}>
-            <div className="pc-head">
-              <span>{WORKSHOP.short}</span>
-              <span>{formatDate(offer.batch.date)}</span>
+          <div className="scoreboard" data-reveal>
+            <div className="sb-cell sb-price">
+              <small>{WORKSHOP.short}</small>
+              <b>{formatINR(offer.price)}</b>
+              {offer.early && (
+                <span>
+                  <s>{formatINR(offer.full)}</s> save {formatINR(offer.save)}
+                </span>
+              )}
             </div>
-            <div className="pc-body">
-              <div className="pc-price">
-                <b>{formatINR(offer.price)}</b>
-                {offer.early && <s>{formatINR(offer.full)}</s>}
-              </div>
+            <div className="sb-cell sb-clock">
               {offer.early ? (
-                <div className="clock">
+                <>
                   <small>Early bird ends in</small>
-                  <div>
+                  <div className="digits">
                     {[
                       ['d', 'Days'],
                       ['h', 'Hrs'],
@@ -458,10 +494,15 @@ export default function App() {
                       </span>
                     ))}
                   </div>
-                </div>
+                </>
               ) : (
-                <p className="pc-note">Early bird has closed for this batch.</p>
+                <>
+                  <small>Batch</small>
+                  <p className="pc-note">{formatDate(offer.batch.date)} · Early bird has closed.</p>
+                </>
               )}
+            </div>
+            <div className="sb-cell sb-cta">
               <SeatMeter offer={offer} />
               <button className="btn btn-block" onClick={register}>
                 {cta} <Icon name="arrow" />
@@ -469,11 +510,36 @@ export default function App() {
               <p className="pc-fine">UPI, cards and net banking · Non-refundable</p>
             </div>
           </div>
+          <div className="price-foot">
+            <ul className="includes" data-reveal>
+              {INCLUDES.map((x) => (
+                <li key={x}>
+                  <Icon name="check" size={16} /> {x}
+                </li>
+              ))}
+            </ul>
+            <div className="deals" data-reveal style={{ '--d': 1 }}>
+              {COMBOS.map((c) => (
+                <div className="deal" key={c.name} data-spot {...bookable(() => register(c.id))}>
+                  <small>Combo</small>
+                  <b>{c.name}</b>
+                  <span>
+                    {formatINR(c.price)} <s>{formatINR(c.was)}</s>
+                  </span>
+                </div>
+              ))}
+              <div className="deal" data-spot {...bookable(() => register('group'))}>
+                <small>Group</small>
+                <b>3 or more lifters</b>
+                <span>10% off each</span>
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* FAQ */}
+        {/* FAQ: two-column grid */}
         <section className="section wrap faq-sec" id="faq">
-          <div className="sec-head" data-reveal>
+          <div className="sec-head split" data-reveal>
             <span className="kicker">FAQ</span>
             <h2>Questions, answered.</h2>
           </div>
@@ -488,38 +554,33 @@ export default function App() {
         <section className="final-sec">
           <div className="wrap">
             <div className="final" data-reveal>
-              <span className="final-ring r1" aria-hidden="true" />
-              <span className="final-ring r2" aria-hidden="true" />
+              <div className="poster-aura" aria-hidden="true">
+                <span className="aura a1" />
+                <span className="aura a2" />
+                <span className="aura-grid" />
+              </div>
               <h2>
                 Stop guessing
                 <br />
-                <span className="soft">under the bar.</span>
+                under the bar.
               </h2>
-              <div className="cta-row">
-                <button className="btn" onClick={register}>
-                  {cta} · {formatINR(offer.price)} <Icon name="arrow" />
-                </button>
-                <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
-                  <Icon name="chat" /> WhatsApp us
-                </a>
+              <div className="final-side">
+                <div className="cta-row">
+                  <button className="btn btn-dark" onClick={register}>
+                    {cta} · {formatINR(offer.price)} <Icon name="arrow" />
+                  </button>
+                  <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
+                    <Icon name="chat" /> WhatsApp us
+                  </a>
+                </div>
+                <p className="final-note">{seatLine(offer)}</p>
               </div>
-              <p className="final-note">{seatLine(offer)}</p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer wrap">
-        <span>
-          © {new Date().getFullYear()} {SITE.brand} · <a href={SITE.mapsUrl}>{SITE.address}</a>
-          {SITE.phone && <> · {SITE.phone}</>}
-        </span>
-        <nav aria-label="Legal">
-          <a href={SITE.links.terms}>Terms</a>
-          <a href={SITE.links.privacy}>Privacy</a>
-          <a href={SITE.links.refund}>Refund policy</a>
-        </nav>
-      </footer>
+      <SiteFooter />
 
       <MobileBar offer={offer} onRegister={register} />
       <RegisterModal open={open} onClose={close} offer={offer} initialPackage={pkg} />
