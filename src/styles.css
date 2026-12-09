@@ -194,10 +194,20 @@ h3 {
   .cta-row {
     flex-direction: column;
     width: 100%;
+    gap: 10px;
   }
   .cta-row .btn {
     width: 100%;
     justify-content: center;
+    white-space: nowrap;
+    padding: 15px 18px;
+    font-size: 0.94rem;
+  }
+  .hero-eb {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    font-size: 0.85rem;
   }
 }
 
