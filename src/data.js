@@ -18,8 +18,8 @@ export const WORKSHOP = {
   slug: 'strength',
   name: 'Weightlifting & Powerlifting Masterclass',
   short: 'Weightlifting & Powerlifting',
-  price: 2999,
-  earlyBirdOff: 500, // early bird = ₹2,499
+  price: 1000,
+  earlyBirdOff: 401, // early bird = ₹599
   earlyBirdDays: 10,
   hours: 8,
   format: 'Full-day masterclass',
@@ -164,7 +164,7 @@ export const WORKSHOP_DATES = {
   nutrition: { short: 'Healthy Recipes', batches: ['2027-01-31', '2027-03-07'] },
 };
 
-export const COMBOS = [{ id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 7999, was: 9996 }];
+export const COMBOS = [{ id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 2499, was: 4000 }];
 
 export const FAQS = [
   { q: "I'm not a competitive lifter. Is this for me?", a: "Yes. If you train with a barbell or coach people who do, you'll lift and teach better after this day." },

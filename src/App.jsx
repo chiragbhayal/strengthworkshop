@@ -263,7 +263,8 @@ export default function App() {
             <a href="#faq">FAQ</a>
           </nav>
           <button className="btn btn-sm" onClick={register}>
-            Reserve · {formatINR(offer.price)}
+            Reserve · {formatINR(offer.price)}{' '}
+            {offer.early && <s className="nav-cut">{formatINR(offer.full)}</s>}
           </button>
         </div>
       </header>
@@ -285,8 +286,8 @@ export default function App() {
                 <span className="tag tag-plain">{formatDate(offer.batch.date)} · Surat</span>
               </div>
               <h1 data-reveal style={{ '--d': 1 }}>
-                <span>Lift heavy.</span>
-                <span className="l2">Lift right.</span>
+                <span>Don&apos;t just lift.</span>
+                <span className="l2">Master the art of lifting.</span>
               </h1>
               <div className="poster-bottom">
                 <div className="poster-copy" data-reveal style={{ '--d': 2 }}>
