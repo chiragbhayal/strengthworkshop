@@ -1,0 +1,7 @@
+WhatsApp brand icon: Font Awesome Free, by Fonticons, Inc.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://fontawesome.com/license/free
+https://creativecommons.org/licenses/by/4.0/
+https://fontawesome.com/icons/whatsapp
+
+The icon is scaled to the website's existing 24 x 24 icon coordinate system.

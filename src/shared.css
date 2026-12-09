@@ -215,12 +215,17 @@ p {
   width: min(640px, 100%);
   max-height: calc(100dvh - 32px);
   overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--card);
   color: var(--ink);
   border-radius: calc(var(--radius) + 8px);
   padding: clamp(22px, 4vw, 36px);
   box-shadow: 0 40px 100px -30px rgba(10, 20, 0, 0.5);
   animation: rfUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rf-dialog::-webkit-scrollbar {
+  display: none;
 }
 @keyframes rfFade {
   from {
@@ -333,6 +338,132 @@ p {
     calc(100% - 15px) 52%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
+}
+
+/* Custom accessible dropdown */
+.rf-select {
+  position: relative;
+  width: 100%;
+}
+.rf-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.rf-select-trigger:hover {
+  border-color: #c2cca8;
+}
+.rf-select-trigger:focus-visible,
+.rf-select.is-open .rf-select-trigger {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.has-error .rf-select-trigger {
+  border-color: #c2410c;
+}
+.rf-select-trigger.is-placeholder .rf-select-value {
+  color: var(--muted);
+}
+.rf-select-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-select-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.rf-select.is-open .rf-select-chevron {
+  transform: rotate(180deg);
+  color: var(--accent-deep);
+}
+.rf-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow:
+    0 18px 40px -10px rgba(20, 30, 0, 0.22),
+    0 4px 12px rgba(20, 30, 0, 0.06);
+  max-height: 224px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  animation: rfMenuIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rf-select-menu::-webkit-scrollbar {
+  display: none;
+}
+.rf-select.is-up .rf-select-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+@keyframes rfMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.rf-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rf-select-option.is-active:not(.is-disabled),
+.rf-select-option:hover:not(.is-disabled) {
+  background: var(--paper);
+}
+.rf-select-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+.rf-select-option.is-disabled {
+  color: #a4ad9a;
+  cursor: not-allowed;
+}
+.rf-select-check {
+  flex: none;
+  color: var(--accent-deep);
 }
 .rf-phone {
   display: flex;
@@ -478,6 +609,7 @@ p {
 .topbar-in {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 18px;
   min-height: 46px;
   padding: 6px max(20px, calc((100% - var(--tb-max)) / 2));
@@ -529,6 +661,7 @@ p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 4px 20px;
   margin: 0;
   padding: 0;

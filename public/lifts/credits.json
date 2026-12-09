@@ -1,0 +1,72 @@
+{
+  "squat": {
+    "asset": "squat-custom.png",
+    "source": "User-provided image",
+    "changes": "Original PNG saved without modification. Empty margins are hidden by the page layout."
+  },
+  "bench": {
+    "asset": "bench-custom.png",
+    "source": "User-provided image",
+    "changes": "Original PNG saved without modification. Empty margins are hidden by the page layout."
+  },
+  "deadlift": {
+    "asset": "deadlift-custom.png",
+    "source": "User-provided image",
+    "changes": "Original PNG saved without modification. Empty margins are hidden by the page layout."
+  },
+  "snatch": {
+    "asset": "snatch-custom.png",
+    "source": "User-provided image",
+    "changes": "Original PNG saved without modification. Empty margins are hidden by the page layout."
+  },
+  "cj": {
+    "asset": "cj-custom.png",
+    "source": "User-provided image",
+    "changes": "Original PNG saved without modification. Empty margins are hidden by the page layout."
+  },
+  "squat-stock": {
+    "title": "File:1st Lt. Nsikakabasi Ndem barbell squats.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:1st_Lt._Nsikakabasi_Ndem_barbell_squats.jpg",
+    "author": "Lance Cpl. Christian Salazar",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "changes": "Resized and converted to WebP. Website presentation may crop the image.",
+    "asset": "squat.webp"
+  },
+  "bench-stock": {
+    "title": "File:Power Lifting Chiasma 5.0.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Power_Lifting_Chiasma_5.0.jpg",
+    "author": "Adhitya2048",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP. Website presentation may crop the image.",
+    "asset": "bench.webp"
+  },
+  "deadlift-stock": {
+    "title": "File:Deadlift, bench press competition brings out Schriever’s strongest (5029312).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Deadlift,_bench_press_competition_brings_out_Schriever%E2%80%99s_strongest_(5029312).jpg",
+    "author": "U.S. Air Force photo by Airman William Tracy",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "changes": "Resized and converted to WebP. Website presentation may crop the image.",
+    "asset": "deadlift.webp"
+  },
+  "snatch-stock": {
+    "title": "File:2018-10-12 Weightlifting at the 2018 Summer Youth Olympics – Girls' 63kg – Snatch (Martin Rulsch) 049.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:2018-10-12_Weightlifting_at_the_2018_Summer_Youth_Olympics_%E2%80%93_Girls%27_63kg_%E2%80%93_Snatch_(Martin_Rulsch)_049.jpg",
+    "author": "Martin Rulsch, Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP. Website presentation may crop the image.",
+    "asset": "snatch.webp"
+  },
+  "cj-stock": {
+    "title": "File:Sargis Martirosjan clean and jerk-4974.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sargis_Martirosjan_clean_and_jerk-4974.jpg",
+    "author": "Isiwal",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP. Website presentation may crop the image.",
+    "asset": "cj.webp"
+  }
+}

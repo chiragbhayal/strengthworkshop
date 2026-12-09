@@ -193,7 +193,7 @@
 }
 .s2 .stair-block {
   background: var(--accent-soft);
-  border-color: var(--accent-deep) !important;
+  border-color: #b7d36c !important;
 }
 .s2 .stair-no {
   color: var(--accent-deep);
@@ -323,8 +323,6 @@
   .lab-menu button {
     border-radius: 14px;
   }
-}
-@media (max-width: 820px) {
   .stair-block,
   .s0 .stair-block,
   .s1 .stair-block,

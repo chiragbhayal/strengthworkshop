@@ -8,30 +8,20 @@ import SiteFooter from './SiteFooter.jsx';
    a moving ticker of the lifts, big numbers everywhere, a staircase for the load ladder,
    a workout-log schedule and a scoreboard for the fee. */
 
-const PLATE_SETS = {
-  squat: [92, 92, 76],
-  bench: [92, 76],
-  deadlift: [92, 92, 92, 76],
-  snatch: [92, 70],
-  cj: [92, 92, 70],
-};
+/** Fit supplied cutouts to their visible area without changing the source images. */
+function LiftPhoto({ lift }) {
+  if (!lift.imageCutout) {
+    return <img className="lab-photo" src={lift.image} alt={lift.imageAlt} width={lift.imageWidth || 960} height={lift.imageHeight || 640} loading="lazy" decoding="async" style={{ objectPosition: lift.imagePosition || '50% 50%' }} />;
+  }
 
-/** Loaded barbell; plates slide on every time the lift changes. */
-function Barbell({ lift }) {
-  const plates = PLATE_SETS[lift];
-  const side = (dir) =>
-    plates.map((h, i) => {
-      const x = dir < 0 ? 132 - i * 22 : 468 + i * 22 - 16;
-      return <rect key={`${dir}${i}`} className={'plate p' + (i % 3)} x={x} y={100 - h} width="16" height={h * 2} rx="4" style={{ animationDelay: `${i * 70}ms` }} />;
-    });
+  const width = lift.imageWidth;
+  const height = lift.imageHeight;
+  const top = Math.round(width * Math.abs(parseFloat(lift.imageMarginTop || '-19%')) / 100);
+  const bottom = Math.round(width * Math.abs(parseFloat(lift.imageMarginBottom || '-5%')) / 100);
+
   return (
-    <svg className="barbell" viewBox="0 0 600 200" aria-hidden="true" key={lift}>
-      <rect x="20" y="96" width="560" height="8" rx="4" className="bar" />
-      <rect x="140" y="84" width="12" height="32" rx="3" className="collar" />
-      <rect x="448" y="84" width="12" height="32" rx="3" className="collar" />
-      <rect x="200" y="94" width="200" height="12" rx="2" className="knurl" />
-      {side(-1)}
-      {side(1)}
+    <svg className="lab-photo lab-photo-cutout" viewBox={`0 ${top} ${width} ${height - top - bottom}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={lift.imageAlt}>
+      <image href={lift.image} width={width} height={height} />
     </svg>
   );
 }
@@ -39,12 +29,52 @@ function Barbell({ lift }) {
 /** Lift menu on the left (big names), coaching panel on the right. */
 function LiftLab() {
   const [sel, setSel] = useState(0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 1020px)').matches : false,
+  );
+  const menuRef = useRef(null);
+  const tabRefs = useRef([]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1020px)');
+    const onChange = () => setIsMobile(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Auto-advance every 3s on mobile and smoothly center the active tab horizontally.
+  useEffect(() => {
+    if (!isMobile || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => setSel((i) => (i + 1) % LIFTS.length), 3000);
+    return () => clearTimeout(id);
+  }, [sel, isMobile]);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const menu = menuRef.current;
+    const btn = tabRefs.current[sel];
+    if (!menu || !btn) return;
+    const left = btn.offsetLeft - (menu.clientWidth - btn.clientWidth) / 2;
+    menu.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [sel, isMobile]);
+
   const l = LIFTS[sel];
   return (
     <div className="lab">
-      <div className="lab-menu" role="tablist" aria-label="Lifts">
+      <div className="lab-menu" role="tablist" aria-label="Lifts" ref={menuRef}>
         {LIFTS.map((x, i) => (
-          <button key={x.id} role="tab" aria-selected={i === sel} className={i === sel ? 'on' : ''} onClick={() => setSel(i)} onMouseEnter={() => setSel(i)}>
+          <button
+            key={x.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            role="tab"
+            aria-selected={i === sel}
+            className={i === sel ? 'on' : ''}
+            onClick={() => setSel(i)}
+            onMouseEnter={() => setSel(i)}
+          >
             <span className="lm-no">{pad(i + 1)}</span>
             <span className="lm-name">{x.name}</span>
             <span className="lm-type">{x.type}</span>
@@ -52,10 +82,14 @@ function LiftLab() {
         ))}
       </div>
       <div className="lab-panel" role="tabpanel" key={l.id} data-spot>
-        <div className="lab-visual">
-          <span className="lab-type">{l.type}</span>
-          <span className="lab-name">{l.name}</span>
-          <Barbell lift={l.id} />
+        <div className="lab-visual lab-visual-photo">
+          <div className="lab-photo-labels">
+            <span className="lab-type">{l.type}</span>
+            <span className="lab-name">{l.name}</span>
+          </div>
+          <div className="lab-photo-frame">
+            <LiftPhoto lift={l} />
+          </div>
         </div>
         <div className="lab-copy">
           <h3>3 cues we drill</h3>
@@ -71,6 +105,11 @@ function LiftLab() {
             <span>Fault we fix</span>
             {l.fault}
           </p>
+          {l.imageSource && l.imageAuthor && <p className="lab-photo-credit">
+            Photo: <a href={l.imageSource} target="_blank" rel="noreferrer">{l.imageAuthor}</a>
+            {' · '}<a href={l.imageLicenseUrl || l.imageSource} target="_blank" rel="noreferrer">{l.imageLicense}</a>
+            <span>Resized for display.</span>
+          </p>}
         </div>
       </div>
     </div>
@@ -258,8 +297,8 @@ export default function App() {
                     <button className="btn btn-dark" onClick={register}>
                       {cta} · {formatINR(offer.price)} <Icon name="arrow" />
                     </button>
-                    <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
-                      <Icon name="chat" /> WhatsApp us
+                    <a className="btn btn-whatsapp" href={waLink()} target="_blank" rel="noreferrer">
+                      <Icon name="whatsapp" size={24} /> WhatsApp us
                     </a>
                   </div>
                   {offer.early && (
@@ -304,7 +343,7 @@ export default function App() {
 
         {/* PROBLEM: big numbered rows */}
         <section className="section wrap problem">
-          <div className="sec-head split" data-reveal>
+          <div className="sec-head problem-heading" data-reveal>
             <span className="kicker">Why this day</span>
             <h2>
               Most gym-goers lift for years <span className="hl">without anyone</span> fixing their technique.
@@ -323,7 +362,7 @@ export default function App() {
         {/* LIFTS */}
         <section className="section lift-sec" id="lifts">
           <div className="wrap">
-            <div className="sec-head split" data-reveal>
+            <div className="sec-head lifts-heading" data-reveal>
               <span className="kicker">Five lifts · one day</span>
               <h2>Pick a lift. See what we coach.</h2>
             </div>
@@ -335,7 +374,7 @@ export default function App() {
 
         {/* LADDER: staircase */}
         <section className="section wrap">
-          <div className="sec-head split" data-reveal>
+          <div className="sec-head progression-heading" data-reveal>
             <span className="kicker">How the Olympic lifts are taught</span>
             <h2>Earn every kilo.</h2>
           </div>
@@ -362,7 +401,7 @@ export default function App() {
         {/* OUTCOMES */}
         <section className="section outcomes-sec" id="learn">
           <div className="wrap">
-            <div className="sec-head split" data-reveal>
+            <div className="sec-head outcomes-heading" data-reveal>
               <span className="kicker">What you walk out with</span>
               <h2>By 5:30 PM, you'll be able to</h2>
             </div>
@@ -388,7 +427,7 @@ export default function App() {
 
         {/* SCHEDULE: workout log */}
         <section className="section wrap" id="day">
-          <div className="sec-head split" data-reveal>
+          <div className="sec-head schedule-heading" data-reveal>
             <span className="kicker">The day</span>
             <h2>
               Theory in the morning. <span className="soft">Hands-on all afternoon.</span>
@@ -461,7 +500,7 @@ export default function App() {
 
         {/* PRICE: scoreboard */}
         <section className="section wrap" id="price">
-          <div className="sec-head split" data-reveal>
+          <div className="sec-head pricing-heading" data-reveal>
             <span className="kicker">Reserve your spot</span>
             <h2>
               One day. One fee. <span className="soft">Everything included.</span>
@@ -537,16 +576,18 @@ export default function App() {
           </div>
         </section>
 
-        {/* FAQ: two-column grid */}
-        <section className="section wrap faq-sec" id="faq">
-          <div className="sec-head split" data-reveal>
-            <span className="kicker">FAQ</span>
-            <h2>Questions, answered.</h2>
-          </div>
-          <div className="faqs" data-reveal>
-            {FAQS.map((f, i) => (
-              <Faq key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
-            ))}
+        {/* FAQ: a centered introduction and a single column of divided rows. */}
+        <section className="section faq-sec" id="faq">
+          <div className="wrap faq-inner">
+            <div className="sec-head faq-heading" data-reveal>
+              <span className="kicker">Questions</span>
+              <h2>Frequently asked</h2>
+            </div>
+            <div className="faqs" data-reveal>
+              {FAQS.map((f) => (
+                <Faq key={f.q} q={f.q} a={f.a} />
+              ))}
+            </div>
           </div>
         </section>
 
@@ -569,8 +610,8 @@ export default function App() {
                   <button className="btn btn-dark" onClick={register}>
                     {cta} · {formatINR(offer.price)} <Icon name="arrow" />
                   </button>
-                  <a className="btn btn-ghost" href={waLink()} target="_blank" rel="noreferrer">
-                    <Icon name="chat" /> WhatsApp us
+                  <a className="btn btn-whatsapp" href={waLink()} target="_blank" rel="noreferrer">
+                    <Icon name="whatsapp" size={24} /> WhatsApp us
                   </a>
                 </div>
                 <p className="final-note">{seatLine(offer)}</p>

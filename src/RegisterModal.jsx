@@ -3,9 +3,136 @@
 // (server prices it; Razorpay: Gomzi Consulting) → Razorpay Checkout → FG API verifies the payment, marks the
 // order paid and emails the invoice. The paid order shows in Gomzi admin > FGIIT > All Order.
 // Prices shown here mirror fg-api/src/controllers/public/fgiit-workshop/catalog.js; the server's price is final.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { COMBOS, SITE, WORKSHOP, WORKSHOP_DATES } from './data.js';
 import { formatDate, formatINR, Icon, waLink } from './shared.jsx';
+
+function CustomSelect({ value, onChange, options, placeholder = 'Select…', ...rest }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const wrapRef = useRef(null);
+  const btnRef = useRef(null);
+  const listboxId = useId();
+
+  const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onOutside = (e) => {
+      if (!wrapRef.current?.contains(e.target)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [isOpen]);
+
+  const openMenu = () => {
+    if (btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect();
+      setDropUp(rect.bottom + 230 > window.innerHeight - 16 && rect.top > 230);
+    }
+    const idx = options.findIndex((o) => o.value === value && !o.disabled);
+    setActiveIndex(idx >= 0 ? idx : options.findIndex((o) => !o.disabled));
+    setIsOpen(true);
+  };
+
+  const selectOption = (opt) => {
+    if (opt.disabled) return;
+    onChange({ target: { value: opt.value } });
+    setIsOpen(false);
+    btnRef.current?.focus();
+  };
+
+  const move = (dir) => {
+    if (!options.length) return;
+    let next = activeIndex;
+    for (let i = 0; i < options.length; i++) {
+      next = (next + dir + options.length) % options.length;
+      if (!options[next].disabled) {
+        setActiveIndex(next);
+        break;
+      }
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (!isOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsOpen(false);
+      btnRef.current?.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      move(1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      move(-1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const opt = options[activeIndex];
+      if (opt && !opt.disabled) selectOption(opt);
+    } else if (e.key === 'Tab') {
+      setIsOpen(false);
+    }
+  };
+
+  return (
+    <div className={`rf-select${isOpen ? ' is-open' : ''}${dropUp ? ' is-up' : ''}`} ref={wrapRef}>
+      <button
+        type="button"
+        ref={btnRef}
+        className={`rf-select-trigger${!selected ? ' is-placeholder' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={listboxId}
+        onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
+        onKeyDown={onKeyDown}
+        {...rest}
+      >
+        <span className="rf-select-value">{selected ? selected.label : placeholder}</span>
+        <svg className="rf-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {isOpen && (
+        <ul className="rf-select-menu" id={listboxId} role="listbox">
+          {options.map((opt, idx) => {
+            const isSelected = opt.value === value;
+            const isActive = idx === activeIndex;
+            return (
+              <li
+                key={opt.value}
+                role="option"
+                aria-selected={isSelected}
+                aria-disabled={opt.disabled ? 'true' : undefined}
+                className={`rf-select-option${isSelected ? ' is-selected' : ''}${isActive ? ' is-active' : ''}${opt.disabled ? ' is-disabled' : ''}`}
+                onMouseEnter={() => !opt.disabled && setActiveIndex(idx)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  selectOption(opt);
+                }}
+              >
+                <span>{opt.label}</span>
+                {isSelected && (
+                  <svg className="rf-select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const API = import.meta.env.VITE_BOOKING_API || SITE.api;
 const GROUP_MIN = 3; // seats for the group discount (single-workshop bookings only)
@@ -292,19 +419,24 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     }, 250);
   };
 
-  const field = (k, label, input, hint) => (
-    <label className={'rf-field' + (errors[k] ? ' has-error' : '')}>
-      <span className="rf-label">{label}</span>
-      {input}
-      {errors[k] ? (
-        <span className="rf-error" id={`err-${k}`}>
-          {errors[k]}
+  const field = (k, label, input, hint, isCustom = false) => {
+    const Wrapper = isCustom ? 'div' : 'label';
+    return (
+      <Wrapper className={'rf-field' + (errors[k] ? ' has-error' : '')}>
+        <span className="rf-label" id={isCustom ? `lbl-${k}` : undefined}>
+          {label}
         </span>
-      ) : hint ? (
-        <span className="rf-hint">{hint}</span>
-      ) : null}
-    </label>
-  );
+        {input}
+        {errors[k] ? (
+          <span className="rf-error" id={`err-${k}`}>
+            {errors[k]}
+          </span>
+        ) : hint ? (
+          <span className="rf-hint">{hint}</span>
+        ) : null}
+      </Wrapper>
+    );
+  };
   const aria = (k) => ({ 'aria-invalid': errors[k] ? 'true' : 'false', 'aria-describedby': errors[k] ? `err-${k}` : undefined });
 
   const packages = [
@@ -320,23 +452,28 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     const left = seatsLeftFor(slug, value);
     const own = slug === WORKSHOP.slug;
     const hint = left !== undefined && left > 0 && left <= 10 ? `Only ${left} seats left` : own && WORKSHOP.timeLabel && !/tba/i.test(WORKSHOP.timeLabel) ? WORKSHOP.timeLabel : null;
+    const dateOptions = openDates(slug).map((d) => {
+      const l = seatsLeftFor(slug, d);
+      return {
+        value: d,
+        label: `${formatDate(d)}${l === 0 ? ' · Full' : ''}`,
+        disabled: l === 0,
+      };
+    });
     return (
       <div key={slug}>
         {field(
           dateKey(slug),
           combo ? `${shortOf(slug)} date` : 'Batch date',
-          <select value={value} onChange={pickDate(slug)} {...aria(dateKey(slug))}>
-            {openDates(slug).map((d) => {
-              const l = seatsLeftFor(slug, d);
-              return (
-                <option key={d} value={d} disabled={l === 0}>
-                  {formatDate(d)}
-                  {l === 0 ? ' · Full' : ''}
-                </option>
-              );
-            })}
-          </select>,
-          hint
+          <CustomSelect
+            value={value}
+            onChange={pickDate(slug)}
+            options={dateOptions}
+            aria-labelledby={`lbl-${dateKey(slug)}`}
+            {...aria(dateKey(slug))}
+          />,
+          hint,
+          true
         )}
       </div>
     );
@@ -396,7 +533,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
               </a>
             )}
             <a className="rf-wa" href={waLink(`Hi FGIIT, I just booked ${booking.package_name} (Booking ID ${booking.receipt_id}).`)} target="_blank" rel="noreferrer">
-              <Icon name="chat" size={18} /> Questions? Chat with us on WhatsApp
+              <Icon name="whatsapp" size={20} /> Questions? Chat with us on WhatsApp
             </a>
           </div>
         ) : (
@@ -465,23 +602,30 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
               {field(
                 'role',
                 'I am a',
-                <select value={form.role} onChange={set('role')} {...aria('role')}>
-                  <option value="">Select…</option>
-                  {ROLES.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
+                <CustomSelect
+                  value={form.role}
+                  onChange={set('role')}
+                  placeholder="Select…"
+                  options={ROLES.map((r) => ({ value: r, label: r }))}
+                  aria-labelledby="lbl-role"
+                  {...aria('role')}
+                />,
+                null,
+                true
               )}
               {field('city', 'City', <input value={form.city} onChange={set('city')} autoComplete="address-level2" {...aria('city')} />)}
               {field(
                 'source',
                 'How did you hear about us? (optional)',
-                <select value={form.source} onChange={set('source')}>
-                  <option value="">Select…</option>
-                  {SOURCES.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
+                <CustomSelect
+                  value={form.source}
+                  onChange={set('source')}
+                  placeholder="Select…"
+                  options={SOURCES.map((r) => ({ value: r, label: r }))}
+                  aria-labelledby="lbl-source"
+                />,
+                null,
+                true
               )}
             </div>
 
