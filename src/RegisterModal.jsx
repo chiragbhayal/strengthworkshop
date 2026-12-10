@@ -134,7 +134,7 @@ function CustomSelect({ value, onChange, options, placeholder = 'Select…', ...
   );
 }
 
-const API = import.meta.env.VITE_BOOKING_API || SITE.api;
+const API = import.meta.env.VITE_BOOKING_API || (import.meta.env.DEV ? '/public/v1/fgiit-workshop' : SITE.api);
 const GROUP_MIN = 3; // seats for the group discount (single-workshop bookings only)
 const GROUP_PCT = 10;
 const MAX_SEATS = 10; // bigger groups: WhatsApp
@@ -365,6 +365,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
           batch_date: form.batch,
           batch_dates: combo ? Object.fromEntries(slugs.map((s) => [s, dateOf(s)])) : undefined,
           seats: form.seats,
+          expected_amount: price.total,
           customer,
           attendees: form.attendees.map((a) => a.trim()).filter(Boolean),
           heard_from: form.source,
@@ -376,6 +377,11 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     } catch (err) {
       setStatus('idle');
       setNotice({ tone: 'error', text: err.message });
+      return;
+    }
+    if (order.amount !== price.total || order.razorpay?.amount !== price.total * 100 || order.razorpay?.currency !== 'INR') {
+      setStatus('idle');
+      setNotice({ tone: 'error', text: 'The booking total has changed. Please refresh the page and check the price before paying.' });
       return;
     }
     if (!window.Razorpay) {

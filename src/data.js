@@ -33,11 +33,11 @@ export const WORKSHOP = {
 };
 
 export const FOUNDER = {
-  name: 'Mr. Gautam Jani',
-  role: 'Founder, FGIIT Fitness Academy',
-  photo: './gautam-jani.jpeg',
-  photoAlt: "Mr. Gautam Jani, founder of FGIIT, in a white coat with arms crossed",
-  photoPos: '50% 22%', // which part of the photo stays in frame
+  name: 'DT. Chirag Pandey',
+  role: 'B.Sc. Food & Nutrition | Master Trainer | Leading Faculty - FGIIT Academy',
+  photo: './coach-portrait.webp',
+  photoAlt: 'DT. Chirag Pandey wearing a light grey blazer, with arms crossed',
+  photoPos: '50% 50%', // which part of the photo stays in frame
   quote: '', // TODO
   leadTrainer: '', // TODO
   stats: [],
