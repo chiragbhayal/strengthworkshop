@@ -234,7 +234,7 @@ export default function App() {
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
-  const cta = offer.soldOut ? 'Join the waitlist' : 'Reserve my spot';
+  const cta = offer.noBatches ? 'New dates coming soon' : offer.soldOut ? 'Join the waitlist' : 'Reserve my spot';
 
   const board = [
     [WORKSHOP.hours, 'Hours', 'on the platform'],
@@ -538,7 +538,7 @@ export default function App() {
               ) : (
                 <>
                   <small>Batch</small>
-                  <p className="pc-note">{formatDate(offer.batch.date)} · Early bird has closed.</p>
+                  <p className="pc-note">{offer.noBatches ? 'New workshop dates will be announced soon.' : `${formatDate(offer.batch.date)} · Early bird has closed.`}</p>
                 </>
               )}
             </div>

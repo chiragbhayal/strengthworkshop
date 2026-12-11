@@ -1,12 +1,13 @@
 // Shared helpers, hooks and small components.
 // Identical in all four workshop folders so each folder stays a standalone app.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SITE, WORKSHOP } from './data.js';
+import { calculateOffer } from './workshop-dates.js';
 
 export const formatINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
 export const formatDate = (iso, opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) =>
-  new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', opts);
+  iso ? new Date(iso + 'T00:00:00+05:30').toLocaleDateString('en-IN', { ...opts, timeZone: 'Asia/Kolkata' }) : 'Dates coming soon';
 
 export const waLink = (text = `Hi FGIIT, I have a question about the ${WORKSHOP.name} workshop.`) =>
   `https://wa.me/${SITE.whatsapp || ''}?text=${encodeURIComponent(text)}`;
@@ -55,43 +56,43 @@ function useNow(interval = 1000) {
 }
 
 /**
- * Everything price- and seat-related, worked out from data.js:
- * next open batch, early-bird price (ends WORKSHOP.earlyBirdDays before the batch), live countdown, seats left.
+ * Dates and seats come from the admin-managed schedule. Refresh on focus,
+ * every minute, and when opening checkout; an empty schedule closes bookings.
  */
 export function useOffer() {
   const now = useNow();
-  const batches = WORKSHOP.batches;
-  const upcoming = batches.filter((b) => new Date(b.date + 'T23:59:59').getTime() >= now);
-  const batch = upcoming[0] || batches[batches.length - 1];
-  const ebEnd = new Date(batch.date + 'T23:59:59');
-  ebEnd.setDate(ebEnd.getDate() - WORKSHOP.earlyBirdDays);
-  const diff = Math.max(0, ebEnd.getTime() - now);
-  const early = diff > 0;
-  const seatsTaken = batch.seatsTaken || 0;
-  const seatsLeft = Math.max(0, WORKSHOP.seatsTotal - seatsTaken);
-  return {
-    batch,
-    upcoming: upcoming.length ? upcoming : [batch],
-    early,
-    ebEnd,
-    price: early ? WORKSHOP.price - WORKSHOP.earlyBirdOff : WORKSHOP.price,
-    full: WORKSHOP.price,
-    save: WORKSHOP.earlyBirdOff,
-    cd: {
-      d: Math.floor(diff / 864e5),
-      h: Math.floor(diff / 36e5) % 24,
-      m: Math.floor(diff / 6e4) % 60,
-      s: Math.floor(diff / 1e3) % 60,
-    },
-    seatsTaken,
-    seatsLeft,
-    soldOut: seatsLeft === 0,
-  };
+  const [availability, setAvailability] = useState(null);
+  const [availabilityError, setAvailabilityError] = useState('');
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  const refreshAvailability = useCallback(() => setReload((value) => value + 1), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setAvailabilityLoading(true);
+    const api = import.meta.env.VITE_BOOKING_API || (import.meta.env.DEV ? '/public/v1/fgiit-workshop' : SITE.api);
+    fetch(api + '/availability', { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        const json = await response.json();
+        if (!response.ok || !Array.isArray(json.data?.workshops?.[WORKSHOP.slug]?.batches)) throw new Error('Could not load the latest workshop dates.');
+        if (!controller.signal.aborted) { setAvailability(json.data); setAvailabilityError(''); }
+      })
+      .catch((error) => { if (!controller.signal.aborted) setAvailabilityError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setAvailabilityLoading(false); });
+    return () => controller.abort();
+  }, [reload]);
+  useEffect(() => {
+    const timer = setInterval(refreshAvailability, 60000);
+    window.addEventListener('focus', refreshAvailability);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refreshAvailability); };
+  }, [refreshAvailability]);
+  return { ...calculateOffer(WORKSHOP, availability, now), availability, availabilityError, availabilityLoading, refreshAvailability };
 }
 
 /** Short human line about seats. Only shows urgency when it is true. */
 export const seatLine = (o) =>
-  o.soldOut
+  o.noBatches
+    ? 'New workshop dates will be announced soon.'
+    : o.soldOut
     ? 'This batch is full. Join the waitlist.'
     : o.seatsTaken > 0
       ? `Only ${o.seatsLeft} of ${WORKSHOP.seatsTotal} seats left`
@@ -206,7 +207,7 @@ export function MobileBar({ offer, onRegister }) {
   return (
     <div className="mbar" role="region" aria-label="Quick register">
       <button className="mbar-cta" onClick={onRegister}>
-        <span>{offer.soldOut ? 'Join waitlist' : 'Register now'}</span>
+        <span>{offer.noBatches ? 'New dates coming soon' : offer.soldOut ? 'Join waitlist' : 'Register now'}</span>
         <strong>{formatINR(offer.price)}</strong>
       </button>
       <a className="mbar-wa" href={waLink()} target="_blank" rel="noreferrer" aria-label="Ask on WhatsApp">

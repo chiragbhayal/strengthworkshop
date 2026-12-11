@@ -18,8 +18,8 @@ export const WORKSHOP = {
   slug: 'strength',
   name: 'Weightlifting & Powerlifting Masterclass',
   short: 'Weightlifting & Powerlifting',
-  price: 1000,
-  earlyBirdOff: 401, // early bird = ₹599
+  price: 599,
+  earlyBirdOff: 0, // fixed ₹599 fee for every batch date
   earlyBirdDays: 10,
   hours: 8,
   format: 'Full-day masterclass',
