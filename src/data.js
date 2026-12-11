@@ -7,8 +7,8 @@ export const SITE = {
   brand: 'FGIIT Fitness Academy',
   whatsapp: '', // TODO: WhatsApp number with country code, digits only, e.g. '9198XXXXXXXX'
   phone: '', // TODO
-  address: 'FGIIT Academy, Surat', // TODO: full street address
-  mapsUrl: 'https://maps.google.com/?q=FGIIT+Academy+Surat', // TODO
+  address: 'FGIIT Academy, Adajan, Surat',
+  mapsUrl: 'https://maps.google.com/?q=FGIIT+Academy+Adajan+Surat',
   // Bookings and payments go through the FG API (Razorpay: Gomzi Consulting). Orders show in Gomzi admin > FGIIT > All Order.
   api: 'https://api.fggroup.in/public/v1/fgiit-workshop',
   links: { terms: '#', privacy: '#', refund: '#' },
@@ -173,6 +173,6 @@ export const FAQS = [
   { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
   { q: 'Can I pay in parts or as a group?', a: 'Coming as 3 or more? Choose the number of seats when you book and each seat gets 10% off automatically. One payment covers everyone.' },
   { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },
-  { q: 'Where is the venue? Is there parking?', a: 'FGIIT Academy, Surat. The exact address, map and parking details are sent with your ticket.' },
+  { q: 'Where is the venue? Is there parking?', a: 'FGIIT Academy, Adajan, Surat (201-Time Square, Gaurav Path Road). The exact map and parking details are sent with your ticket.' },
   { q: 'Who do I contact for questions?', a: 'Tap the WhatsApp button anywhere on this page and our team will reply.' },
 ];

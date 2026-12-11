@@ -197,16 +197,7 @@ h3 {
 }
 @media (max-width: 640px) {
   .cta-row {
-    flex-direction: column;
-    width: 100%;
-    gap: 10px;
-  }
-  .cta-row .btn {
-    width: 100%;
-    justify-content: center;
-    white-space: nowrap;
-    padding: 15px 18px;
-    font-size: 0.94rem;
+    display: none;
   }
   .hero-eb {
     width: 100%;
