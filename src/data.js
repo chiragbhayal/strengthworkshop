@@ -45,6 +45,40 @@ export const FOUNDER = {
 
 export const TESTIMONIALS = [];
 
+// Competition photos: { src, alt, caption, width, height }.
+export const COMPETITION_PHOTOS = [
+  {
+    src: './competition/squat-platform.png',
+    alt: 'A powerlifter preparing for a squat on the competition platform with a spotter nearby',
+    caption: 'Focus on the platform',
+    width: 1536,
+    height: 1024,
+  },
+  {
+    src: './competition/squat-attempt.png',
+    fit: 'cover',
+    alt: 'A powerlifter performing a barbell squat at the championship with a spotter behind her',
+    caption: 'Strength in every rep',
+    width: 1448,
+    height: 1086,
+  },
+  {
+    src: './competition/champions-trophies.png',
+    alt: 'Women powerlifters holding trophies and certificates at the Gujarat State Championship 2026',
+    caption: 'Celebrating the champions',
+    width: 1536,
+    height: 1024,
+  },
+  {
+    src: './competition/championship-group.png',
+    fit: 'cover',
+    alt: 'Powerlifting competitors and officials together on stage at the Gujarat State Championship 2026',
+    caption: 'Gujarat State Championship 2026',
+    width: 1774,
+    height: 887,
+  },
+];
+
 export const PROBLEMS = [
   'Poor bracing and bar path cap strength and cause the injuries that make people stop.',
   "Videos show the lift. They can't see your hips rise early or your knees cave.",

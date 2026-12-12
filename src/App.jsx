@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, PROBLEMS, LIFTS, LADDER, OUTCOMES, AUDIENCE, SCHEDULE, INCLUDES, COMBOS, FAQS } from './data.js';
+import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, COMPETITION_PHOTOS, PROBLEMS, LIFTS, LADDER, OUTCOMES, AUDIENCE, SCHEDULE, INCLUDES, COMBOS, FAQS } from './data.js';
 import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
 import SiteFooter from './SiteFooter.jsx';
+import CertificateCarousel from './CertificateCarousel.jsx';
+import CompetitionGallery from './CompetitionGallery.jsx';
 
 /* STRENGTH — "gym poster / scoreboard" layout: heavy uppercase type, a lime poster hero,
    a moving ticker of the lifts, big numbers everywhere, a staircase for the load ladder,
@@ -259,6 +261,8 @@ export default function App() {
             <a href="#lifts">The lifts</a>
             <a href="#learn">Outcomes</a>
             <a href="#day">Schedule</a>
+            {COMPETITION_PHOTOS.length > 0 && <a href="#competition">Competition</a>}
+            <a href="#certificate">Certificate</a>
             <a href="#price">Fee</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -458,6 +462,17 @@ export default function App() {
           </div>
         </section>
 
+        {COMPETITION_PHOTOS.length > 0 && (
+          <section className="section wrap competition-section" id="competition" aria-labelledby="competition-title">
+            <div className="sec-head" data-reveal>
+              <span className="kicker">On the platform</span>
+              <h2 id="competition-title">Powerlifting <span className="soft">competition.</span></h2>
+              <p>From the lifting platform to the awards. A glimpse of the athletes and the community.</p>
+            </div>
+            <CompetitionGallery photos={COMPETITION_PHOTOS} />
+          </section>
+        )}
+
         {/* COACH */}
         <section className="section wrap">
           <div className="coach" data-reveal data-spot>
@@ -498,6 +513,20 @@ export default function App() {
             </div>
           </section>
         )}
+
+        {/* CERTIFICATE */}
+        <section className="section wrap certificate-section" id="certificate" aria-labelledby="certificate-title">
+          <div className="certificate-copy" data-reveal>
+            <span className="kicker">FGIIT certification</span>
+            <h2 id="certificate-title">A closer look at <span className="soft">our certificates.</span></h2>
+            <p>A glimpse of FGIIT certificate presentations and graduates holding their Diploma in Personal Trainer certificates.</p>
+            <p className="certificate-note">Your 1-day Weightlifting &amp; Powerlifting workshop includes an FGIIT Certificate of Participation.</p>
+          </div>
+          <CertificateCarousel photos={[
+            { src: './certificate-graduate-1.png', alt: 'A woman holding her FGIIT Diploma in Personal Trainer certificate', caption: 'FGIIT Diploma in Personal Trainer', width: 1500, height: 1500 },
+            { src: './certificate-graduate-2.png', alt: 'A man holding his FGIIT Diploma in Personal Trainer certificate', caption: 'FGIIT Diploma in Personal Trainer', width: 1500, height: 1500 },
+          ]} />
+        </section>
 
         {/* PRICE: scoreboard */}
         <section className="section wrap" id="price">

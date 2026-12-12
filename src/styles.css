@@ -16,6 +16,7 @@
   --mint: #f2f8e1;
   --lime: linear-gradient(160deg, #b5db45 0%, #99c229 55%, #8bb31f 100%);
   --radius: 12px;
+  --section-space: clamp(28px, 3vw, 44px);
   --shadow: 0 1px 2px rgba(40, 60, 0, 0.05), 0 18px 40px -22px rgba(40, 60, 0, 0.28);
   --font-display: 'Poppins', system-ui, sans-serif;
   --font-body: 'Poppins', system-ui, sans-serif;
@@ -25,7 +26,7 @@
   margin-inline: auto;
 }
 .section {
-  padding: clamp(56px, 6vw, 96px) 0;
+  padding: var(--section-space) 0;
 }
 h1,
 h2,
@@ -64,7 +65,7 @@ h3 {
 }
 /* section header: kicker left, heading right, heavy rule under */
 .sec-head {
-  margin-bottom: clamp(28px, 3.5vw, 48px);
+  margin-bottom: clamp(20px, 2.5vw, 32px);
   padding-bottom: 20px;
   border-bottom: 4px solid var(--ink);
 }
@@ -84,6 +85,146 @@ h3 {
   margin-top: 10px;
   color: var(--muted);
   font-weight: 500;
+}
+
+/* Competition photos loop horizontally while preserving each photo's framing. */
+.competition-section {
+  scroll-margin-top: 100px;
+}
+.competition-gallery {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.competition-gallery::-webkit-scrollbar {
+  display: none;
+}
+.competition-gallery:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 5px;
+  border-radius: 16px;
+}
+.competition-gallery[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+.competition-gallery figure {
+  flex: 0 0 calc((100% - 24px) / 2);
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.competition-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--mint);
+  color: var(--ink);
+}
+.competition-gallery img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.competition-gallery figcaption {
+  display: flex;
+  flex: 1;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.competition-gallery figcaption > span {
+  color: var(--accent-deep);
+  font-size: 0.8rem;
+}
+@media (max-width: 760px) {
+  .competition-gallery {
+    gap: 20px;
+  }
+  .competition-gallery figure {
+    flex-basis: 88%;
+  }
+}
+
+/* Certificate preview */
+.certificate-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  scroll-margin-top: 100px;
+}
+.certificate-copy h2 {
+  margin: 20px 0;
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+}
+.certificate-copy > p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.certificate-copy .certificate-note {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+.certificate-preview {
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+  padding: 12px;
+  justify-self: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.certificate-preview a {
+  display: block;
+  border-radius: 6px;
+}
+.certificate-preview a:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 5px;
+}
+.certificate-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.certificate-preview figcaption {
+  padding: 12px 4px 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .certificate-section {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Buttons */
